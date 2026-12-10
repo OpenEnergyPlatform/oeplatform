@@ -1,3 +1,7 @@
+<!--
+SPDX-FileCopyrightText: 2026 Tomi Nguyen
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M1.5 2.5H7.2L14 9.3C14.55 9.85 14.55 10.75 14 11.3L11.3 14C10.75 14.55 9.85 14.55 9.3 14L2.5 7.2V2.5Z" stroke="#294456" stroke-width="1.15" stroke-linejoin="round"/><circle cx="5" cy="5" r="1.15" fill="#294456"/>
 </svg>
