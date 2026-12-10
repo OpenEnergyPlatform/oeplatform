@@ -95,21 +95,145 @@
     text-decoration: underline;
   }
 
-/* Zentrale Suchleiste vergrößern */
+/* Kompakte Suchleiste */
 .oeo-central-search .euiComboBox__inputWrap {
-    min-height: 48px;
-    border-radius: 6px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 4px;
 }
 
 .oeo-central-search .euiComboBox__input {
-    font-size: 16px;
-    min-height: 46px;
+    height: 38px;
+    min-height: 38px;
+    font-size: 14px;
 }
 
 .oeo-central-search .euiComboBox__input::placeholder {
-    font-size: 16px;
+    font-size: 14px;
     color: #708696;
 }
+/* JSON-Button in der Suchleiste ausblenden */
+.oeo-central-search button[aria-label="Open current search request as JSON"] {
+    display: none;
+}
+/* Einheitliche Höhe für alle Aktionsbuttons */
+.oeo-central-search .oeo-action-button {
+    height: 40px;
+    min-height: 40px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+/* Link und Share: quadratisch */
+.oeo-central-search .oeo-icon-button {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+}
+
+/* Help: gleiche Höhe, aber breiter */
+.oeo-central-search .oeo-help-button {
+    min-width: 90px;
+    padding: 0 12px;
+}
+
+/* Beide Textbereiche oben auf gleicher Höhe ausrichten */
+.oeo-viewer-intro {
+    align-items: start;
+}
+
+/* Oberen Absatzabstand entfernen */
+.oeo-viewer-intro p,
+.oeo-resource-section p {
+    margin-top: 0;
+}
+/* Beschreibung im Hierarchy-Tab */
+.ts4nfdi-metadata-style-tab-hierarchy
+[data-testid="hierarchy"]::before {
+    content: "Explore the hierarchy of this term.";
+    display: block;
+    font-size: 13px;
+    color: #667085;
+    margin-bottom: 12px;
+}
+/* Highlight the ontology definition */
+.ts4nfdi-metadata-style-description[data-testid="description"] {
+    background-color: #F6FBFF;
+    border: 1px solid #DCE8F3;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+}
+
+/* Add a heading above the definition */
+.ts4nfdi-metadata-style-description[data-testid="description"]::before {
+    content: "Definition";
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #205579;
+    margin-bottom: 6px;
+}
+/* Add a IRI label before the ontology link */
+.ts4nfdi-metadata-style-iri::before {
+    content: "IRI:";
+    font-size: 14px;
+    font-weight: 600;
+    color: #205579;
+    margin-right: 8px;
+}
+
+/* Shared styling for the metadata tab icons */
+button.euiTab[id="synonyms"]::before,
+button.euiTab[id="hierarchy"]::before,
+button.euiTab[id="graphview"]::before,
+button.euiTab[id="entityinfo"]::before,
+button.euiTab[id="entityrelations"]::before {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin-right: 3px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* Alternative Names icon */
+button.euiTab#synonyms::before {
+    background-image: url("{% static 'oeo_viewer/icons/alternative-names.svg' %}");
+}
+
+/* Hierarchy icon */
+button.euiTab#hierarchy::before {
+    background-image: url("{% static 'oeo_viewer/icons/hierarchy.svg' %}");
+}
+
+/* Graph View icon */
+button.euiTab#graphview::before {
+    background-image: url("{% static 'oeo_viewer/icons/graph-view.svg' %}");
+}
+
+/* Entity Info icon */
+button.euiTab#entityinfo::before {
+    background-image: url("{% static 'oeo_viewer/icons/entity-info.svg' %}");
+}
+
+/* Entity Relations icon */
+button.euiTab#entityrelations::before {
+    background-image: url("{% static 'oeo_viewer/icons/entity-relations.svg' %}");
+}
+/* Responsive height for the ontology graph */
+.eui-isolation-wrapper .graph-container {
+    height: clamp(500px, 70vh, 900px) !important;
+}
+
+
+
 
   </style>
 {% endblock after-head %}

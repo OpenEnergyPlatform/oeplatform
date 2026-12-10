@@ -25,6 +25,8 @@ export default function TssHierarchy({
 
   const resolvedApiUrl = apiUrl ?? apiBase;
   const resolvedOntologyId = ontologyId ?? ontology ?? "OEO";
+  // Debug the currently selected hierarchy entity
+  console.log("TssHierarchy selected IRI:", iri);
 
   const mergedParameter = useMemo(() => {
     const parts = [];

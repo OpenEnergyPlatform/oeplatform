@@ -186,6 +186,7 @@ export default function OeoViewerPage() {
 
     if (iri) {
       setSelectedEntity({ iri, type });
+      setHierarchyTargetIri(iri);
     }
   };
 
@@ -230,7 +231,7 @@ export default function OeoViewerPage() {
           className="oeo-central-search"
           style={{
             width: "100%",
-            maxWidth: "1400px",
+            maxWidth: "1000px",
             margin: "0 auto",
           }}
         >
@@ -243,6 +244,7 @@ export default function OeoViewerPage() {
             <EuiFlexItem grow={false}>
               <EuiToolTip content="Copy Term IRI (Permalink)">
                 <EuiButtonIcon
+                  className="oeo-action-button oeo-icon-button"
                   display="base"
                   iconType="link"
                   size="m"
@@ -257,6 +259,7 @@ export default function OeoViewerPage() {
             <EuiFlexItem grow={false}>
               <EuiToolTip content="Share link to this view">
                 <EuiButtonIcon
+                  className="oeo-action-button oeo-icon-button"
                   display="base"
                   iconType="share"
                   size="m"
@@ -272,6 +275,7 @@ export default function OeoViewerPage() {
               <EuiPopover
                 button={
                   <EuiButton
+                    className="oeo-action-button oeo-help-button"
                     iconType="questionInCircle"
                     size="s"
                     onClick={() => setIsHelpOpen(!isHelpOpen)}
