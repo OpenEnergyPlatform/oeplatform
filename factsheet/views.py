@@ -93,7 +93,13 @@ def check_ownership_view(request, bundle_id):
 
 def get_oekg_modifications_view(request, *args, **kwargs):
     histroy = OEKG_Modifications.objects.all()
-    histroy_json = serializers.serialize("json", histroy)
+    # Only what the page shows: an API row's `added`/`removed` can hold a whole
+    # imported bundle, and this dump is public and unpaginated.
+    histroy_json = serializers.serialize(
+        "json",
+        histroy,
+        fields=("bundle_id", "user", "timestamp", "old_state", "new_state"),
+    )
     response = JsonResponse(histroy_json, safe=False, content_type="application/json")
     patch_response_headers(response, cache_timeout=1)
     return response

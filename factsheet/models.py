@@ -81,8 +81,9 @@ class OEKG_Modifications(models.Model):
     # form a person uses, which is what an event line is for.
     acronym = CharField(max_length=400, null=True, blank=True)
 
-    # Set on an `IMPORT` and on nothing else: which pipeline release the load
-    # came from (e.g. ``fvossel/mhp-harvest scenarios-20261214-1575623``). An
+    # Set only by `manage.py record_oekg_import`, on its `IMPORT` entries and on
+    # the delete line of a bundle the release withdrew: which pipeline release
+    # the load came from (e.g. ``fvossel/mhp-harvest scenarios-20261214-1575623``). An
     # import has no client request to point back at, so the ledger names the
     # release instead -- it is what a reader needs to find the evidence.
     source = CharField(max_length=400, null=True, blank=True)

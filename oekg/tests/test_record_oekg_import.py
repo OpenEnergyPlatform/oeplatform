@@ -35,7 +35,8 @@ def line(bundle, event="import", **extra):
         "event": event,
         "acronym": "Test2026 [harvest]",
         "version_before": 0,
-        "version_after": 1 if event == "import" else None,
+        # An import leaves the API version alone (see the command's docstring).
+        "version_after": 0 if event == "import" else None,
         "removed": f'{IRI % bundle} {ABSTRACT} "alt" .\n',
         "added": f'{IRI % bundle} {ABSTRACT} "neu" .\n',
     }
@@ -85,7 +86,7 @@ class RecordImportTest(TestCase):
         self.assertEqual(entry.verb, IMPORT)
         self.assertEqual(entry.source, SOURCE)
         self.assertEqual(entry.user, self.user)
-        self.assertEqual((entry.version_before, entry.version_after), (0, 1))
+        self.assertEqual((entry.version_before, entry.version_after), (0, 0))
         self.assertIn("neu", json.dumps(entry.added))
         self.assertIn("alt", json.dumps(entry.removed))
 
@@ -139,12 +140,89 @@ class RecordImportTest(TestCase):
             self.run_command(path, "--apply")
         self.assertEqual(OEKG_Modifications.objects.count(), 0)
 
-    def test_a_failed_entry_writes_none_of_them(self):
-        path = self.manifest(line(B1), line("x" * 401))  # longer than the column
+    def test_a_failed_entry_writes_none_of_them_and_prunes_nothing(self):
+        record_write(
+            bundle_uid=B2,
+            verb=CREATE,
+            actor=self.user,
+            version_before=0,
+            version_after=1,
+        )
+        OEKG_Modifications.objects.filter(bundle_id=B2).update(added={"x": 1})
+        # A real rejection, not a mock: the acronym is longer than its column,
+        # and it fails in the second loop, after the import was written.
+        path = self.manifest(line(B1), line(B2, "withdrawn", acronym="x" * 401))
 
         with self.assertRaises(CommandError):
             self.run_command(path, "--apply")
+        entry = OEKG_Modifications.objects.get()
+        self.assertEqual((entry.bundle_id, entry.added), (B2, {"x": 1}))
+
+    def test_an_import_dated_before_a_recorded_delete_is_refused(self):
+        self.run_command(self.manifest(line(B1, "withdrawn")), "--apply")
+
+        with self.assertRaises(CommandError):
+            call_command(
+                "record_oekg_import",
+                str(self.manifest(line(B1))),
+                "--source",
+                "fvossel/mhp-harvest scenarios-20261114-13095028",
+                "--username",
+                "harvest-loader",
+                "--at",
+                "2026-11-23T17:25:00+01:00",
+                "--apply",
+                stdout=StringIO(),
+            )
+        self.assertFalse(OEKG_Modifications.objects.filter(verb=IMPORT).exists())
+
+    def test_an_import_after_a_recorded_delete_is_allowed(self):
+        # A later release may bring a withdrawn bundle back under its uid.
+        self.run_command(
+            self.manifest(line(B1, "withdrawn")),
+            "--apply",
+            "--at",
+            "2026-11-23T17:25:00+01:00",
+        )
+
+        call_command(
+            "record_oekg_import",
+            str(self.manifest(line(B1))),
+            "--source",
+            "fvossel/mhp-harvest scenarios-later",
+            "--username",
+            "harvest-loader",
+            "--apply",
+            stdout=StringIO(),
+        )
+        self.assertTrue(OEKG_Modifications.objects.filter(verb=IMPORT).exists())
+
+    def test_bad_input_is_refused_before_anything_is_written(self):
+        cases = {
+            "not a uuid": (self.manifest(line("not-a-uuid")), ()),
+            "withdrawn, no acronym": (
+                self.manifest(line(B2, "withdrawn", acronym=None)),
+                (),
+            ),
+            "--at without a timezone": (
+                self.manifest(line(B1)),
+                ("--at", "2026-11-23T17:25:00"),
+            ),
+        }
+        for name, (path, extra) in cases.items():
+            with self.subTest(name), self.assertRaises(CommandError):
+                self.run_command(path, "--apply", *extra)
         self.assertEqual(OEKG_Modifications.objects.count(), 0)
+
+    def test_the_public_modifications_dump_leaves_the_payloads_out(self):
+        self.run_command(self.manifest(line(B1)), "--apply")
+
+        response = self.client.get(reverse("factsheet:get-oekg-modifications"))
+
+        [row] = json.loads(response.json())
+        self.assertEqual(row["fields"]["bundle_id"], B1)
+        self.assertNotIn("added", row["fields"])
+        self.assertNotIn("removed", row["fields"])
 
     def test_an_unknown_account_is_refused(self):
         with self.assertRaises(CommandError):

@@ -33,8 +33,10 @@ the previous release's highlights.
   API) can now be recorded in each bundle's history:
   `manage.py record_oekg_import` writes one `IMPORT` entry per changed bundle
   (and the delete line for a withdrawn one), naming the release in the new
-  `source` field, which the history read returns. Deploying needs the Django
-  migration `factsheet.0014`
+  `source` field, which the history read returns. The public
+  `get_oekg_modifications/` dump now leaves the stored triples out, so those
+  entries do not ride along on it. Deploying needs the Django migration
+  `factsheet.0014`
   [(#2781)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2781)
 
 ## Bugs

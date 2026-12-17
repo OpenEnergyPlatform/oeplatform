@@ -19,6 +19,18 @@ transaction, and a release that is already in the table is refused, so a
 second run cannot double the ledger. ``--at`` dates the entries to when the
 load happened, for recording a load after the fact.
 
+**Record the loads in the order they happened.** A whole-bundle delete prunes
+the payloads written before it, so an import recorded *after* a later delete of
+the same bundle would keep a payload the delete should have removed, and the
+deleted bundle could be rebuilt from its own history. Such an entry is refused.
+
+**An import leaves the API version alone** (maintainer's decision, 2026-12-17):
+the load writes no version node, so ``version_before`` equals ``version_after``
+and an ``If-Match`` taken before the load still matches after it. A stale
+``PATCH`` can therefore overwrite an imported value of a field it names; that
+was accepted so that the load writes harvest content only, never the API's
+bookkeeping.
+
 SPDX-FileCopyrightText: 2026 Jonas Huber <https://github.com/jh-RLI> © Reiner Lemoine Institut
 SPDX-License-Identifier: AGPL-3.0-or-later
 """  # noqa: 501
@@ -28,12 +40,15 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rdflib import Graph
 
 from factsheet.models import OEKG_Modifications
 from login.models import myuser
-from oekg.history import IMPORT, record_bundle_deletion, record_write
+from oekg.api_support import is_minted_identifier
+from oekg.bundles import BUNDLE_CLASS
+from oekg.history import DELETE, IMPORT, record_bundle_deletion, record_write
 
 EVENTS = ("import", "withdrawn")
 
@@ -74,6 +89,7 @@ class Command(BaseCommand):
         entries = read_manifest(options["manifest"])
         if OEKG_Modifications.objects.filter(source=source).exists():
             raise CommandError(f"{source!r} is already recorded; nothing written.")
+        refuse_imports_after_a_delete(entries, at or timezone.now())
 
         imports = [e for e in entries if e["event"] == "import"]
         withdrawn = [e for e in entries if e["event"] == "withdrawn"]
@@ -85,6 +101,8 @@ class Command(BaseCommand):
             self.stdout.write("Dry run, nothing written. Add --apply to record.")
             return
 
+        # All or nothing, unlike the API: no graph write rides on this, so a
+        # lost entry is not tolerated but undoes the whole release's record.
         with transaction.atomic():
             for e in imports:
                 recorded = record_write(
@@ -147,6 +165,12 @@ def read_manifest(path: Path) -> list:
             raise CommandError(f"{path}:{number}: {error}")
         if entry["event"] not in EVENTS:
             raise CommandError(f"{path}:{number}: event must be one of {EVENTS}.")
+        if not is_minted_identifier(entry["bundle"]):
+            raise CommandError(f"{path}:{number}: {entry['bundle']!r} is not a uuid.")
+        if entry["event"] == "withdrawn" and not entry["acronym"]:
+            raise CommandError(
+                f"{path}:{number}: a withdrawn bundle needs its acronym."
+            )
         if entry["bundle"] in seen:
             raise CommandError(f"{path}:{number}: {entry['bundle']} appears twice.")
         seen.add(entry["bundle"])
@@ -154,6 +178,27 @@ def read_manifest(path: Path) -> list:
     if not entries:
         raise CommandError(f"{path} lists no bundles.")
     return entries
+
+
+def refuse_imports_after_a_delete(entries: list, at) -> None:
+    """An import dated before a recorded delete of its bundle would escape the prune."""
+    imported = [e["bundle"] for e in entries if e["event"] == "import"]
+    deleted_later = (
+        OEKG_Modifications.objects.filter(
+            bundle_id__in=imported,
+            verb=DELETE,
+            resource_type=str(BUNDLE_CLASS),
+            resource_uuid__isnull=True,
+            timestamp__gt=at,
+        )
+        .values_list("bundle_id", flat=True)
+        .distinct()
+    )
+    if deleted_later:
+        raise CommandError(
+            "Recorded as deleted after this load, so record the loads in order: "
+            + ", ".join(sorted(deleted_later))
+        )
 
 
 def _graph(ntriples: str) -> Graph:
