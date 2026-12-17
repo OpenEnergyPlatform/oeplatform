@@ -27,6 +27,15 @@ the previous release's highlights.
   every valid entry
   [(#2737)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2737)
 
+- The scenario bundle API validates against the current OEKG shape (oekg#68). A
+  scenario may now have the type "integrated assessment modeling scenario"
+  (`OEO_00020517`, new in OEO 2.14.0). The shape now accepts a bundle with a
+  name or an acronym; the API still requires both when it creates or replaces a
+  bundle, because bundles are found by their acronym and listed by their name.
+  Deploying needs `fetch_oekg_shapes` run again with the OEO version the host
+  loads (2.15.0 on production)
+  [(#2763)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2763)
+
 ## Features
 
 ## Bugs
