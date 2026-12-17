@@ -35,7 +35,7 @@ the previous release's highlights.
   (and the delete line for a withdrawn one), naming the release in the new
   `source` field, which the history read returns. Deploying needs the Django
   migration `factsheet.0014`
-  [(#PR)](https://github.com/OpenEnergyPlatform/oeplatform/pull/PR)
+  [(#2781)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2781)
 
 ## Bugs
 
