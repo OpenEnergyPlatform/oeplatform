@@ -58,7 +58,12 @@ DELETE = "DELETE"
 # therefore have removed things by saying nothing about them. That is exactly
 # what a reader auditing a pipeline is looking for.
 REPLACE = "REPLACE"
-VERBS = (CREATE, UPDATE, DELETE, REPLACE)
+# A pipeline release loaded straight into the graph store, not through this
+# API (`manage.py record_oekg_import`). Not `REPLACE`: nobody declared the
+# bundle through the endpoint, and the entry names the release in `source`
+# instead of a client.
+IMPORT = "IMPORT"
+VERBS = (CREATE, UPDATE, DELETE, REPLACE, IMPORT)
 
 
 def record_write(
@@ -72,6 +77,7 @@ def record_write(
     added: Optional[Graph] = None,
     resource_type=BUNDLE_CLASS,
     resource_uuid: Optional[str] = None,
+    source: Optional[str] = None,
 ) -> bool:
     """Record one write. Returns whether it was recorded.
 
@@ -102,6 +108,7 @@ def record_write(
                 version_after=version_after,
                 removed=_as_json(removed),
                 added=_as_json(added),
+                source=source,
                 # Not null: the user interface's diff viewer reads these two
                 # and would throw on one, taking its whole page down.
                 old_state=EMPTY_LEGACY_PAYLOAD,
@@ -135,6 +142,7 @@ def record_bundle_deletion(
     acronym: str,
     actor,
     version_before: int,
+    source: Optional[str] = None,
 ) -> bool:
     """Record that a bundle was deleted, and prune what it used to hold.
 
@@ -175,6 +183,7 @@ def record_bundle_deletion(
                 verb=DELETE,
                 resource_type=str(BUNDLE_CLASS),
                 acronym=acronym,
+                source=source,
                 version_before=version_before,
                 # There is no version after: the node counting them went with
                 # the bundle. NULL says that; 0 would claim a version.

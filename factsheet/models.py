@@ -81,6 +81,12 @@ class OEKG_Modifications(models.Model):
     # form a person uses, which is what an event line is for.
     acronym = CharField(max_length=400, null=True, blank=True)
 
+    # Set on an `IMPORT` and on nothing else: which pipeline release the load
+    # came from (e.g. ``fvossel/mhp-harvest scenarios-20261214-1575623``). An
+    # import has no client request to point back at, so the ledger names the
+    # release instead -- it is what a reader needs to find the evidence.
+    source = CharField(max_length=400, null=True, blank=True)
+
     class Meta:
         # A plain btree, declared here rather than as `db_index=True` on the
         # field: on a CharField that shortcut also creates a second index with

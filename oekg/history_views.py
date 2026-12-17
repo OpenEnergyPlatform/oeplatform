@@ -151,6 +151,7 @@ def _represent(entry: OEKG_Modifications, uid: str, with_triples: bool) -> dict:
         # Set on a whole-bundle delete and nowhere else: after that write there
         # is no bundle left to read an acronym off, so the line carries it.
         "acronym": entry.acronym,
+        "source": entry.source,
         "version_before": entry.version_before,
         "version_after": entry.version_after,
         "changes": _changes(entry, uid),

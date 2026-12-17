@@ -29,6 +29,14 @@ the previous release's highlights.
 
 ## Features
 
+- A harvest release loaded straight into the OEKG (as SPARQL, not through the
+  API) can now be recorded in each bundle's history:
+  `manage.py record_oekg_import` writes one `IMPORT` entry per changed bundle
+  (and the delete line for a withdrawn one), naming the release in the new
+  `source` field, which the history read returns. Deploying needs the Django
+  migration `factsheet.0014`
+  [(#PR)](https://github.com/OpenEnergyPlatform/oeplatform/pull/PR)
+
 ## Bugs
 
 ## Documentation updates
