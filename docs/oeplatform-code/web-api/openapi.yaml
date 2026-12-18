@@ -9967,6 +9967,12 @@ components:
           description: 'Set on a whole-bundle delete and nowhere else: after that
             write there is no bundle left to read an acronym off, so the line carries
             it.'
+        source:
+          type: string
+          nullable: true
+          description: 'Set on an `IMPORT`, and on the delete line of a bundle a release
+            withdrew, and nowhere else: the pipeline release that was loaded into
+            the graph store.'
         version_before:
           type: integer
           nullable: true
@@ -9990,6 +9996,7 @@ components:
       - changes
       - era
       - resource
+      - source
       - timestamp
       - verb
       - version_after

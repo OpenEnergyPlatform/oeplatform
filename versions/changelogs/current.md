@@ -33,6 +33,16 @@ the previous release's highlights.
   shows the typed password
   [(#2765)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2765)
 
+- A harvest release loaded straight into the OEKG (as SPARQL, not through the
+  API) can now be recorded in each bundle's history:
+  `manage.py record_oekg_import` writes one `IMPORT` entry per changed bundle
+  (and the delete line for a withdrawn one), naming the release in the new
+  `source` field, which the history read returns. The public
+  `get_oekg_modifications/` dump now leaves the stored triples out, so those
+  entries do not ride along on it. Deploying needs the Django migration
+  `factsheet.0014`
+  [(#2781)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2781)
+
 ## Bugs
 
 - A password reset now lifts the log-in lockout after too many failed attempts.

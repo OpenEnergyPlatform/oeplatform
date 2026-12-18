@@ -280,6 +280,14 @@ class BundleHistoryEntrySerializer(serializers.Serializer):
             "carries it."
         ),
     )
+    source = serializers.CharField(
+        allow_null=True,
+        help_text=(
+            "Set on an `IMPORT`, and on the delete line of a bundle a release "
+            "withdrew, and nowhere else: the pipeline release that was loaded "
+            "into the graph store."
+        ),
+    )
     version_before = serializers.IntegerField(allow_null=True)
     version_after = serializers.IntegerField(allow_null=True)
     changes = HistoryChangeSerializer(
