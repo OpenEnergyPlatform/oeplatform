@@ -198,20 +198,15 @@ class RecordImportTest(TestCase):
         self.assertTrue(OEKG_Modifications.objects.filter(verb=IMPORT).exists())
 
     def test_bad_input_is_refused_before_anything_is_written(self):
+        # Each manifest is written right before its run: they share one path.
         cases = {
-            "not a uuid": (self.manifest(line("not-a-uuid")), ()),
-            "withdrawn, no acronym": (
-                self.manifest(line(B2, "withdrawn", acronym=None)),
-                (),
-            ),
-            "--at without a timezone": (
-                self.manifest(line(B1)),
-                ("--at", "2026-11-23T17:25:00"),
-            ),
+            "not a uuid": (line("not-a-uuid"), ()),
+            "withdrawn, no acronym": (line(B2, "withdrawn", acronym=None), ()),
+            "--at without a timezone": (line(B1), ("--at", "2026-11-23T17:25:00")),
         }
-        for name, (path, extra) in cases.items():
+        for name, (manifest_line, extra) in cases.items():
             with self.subTest(name), self.assertRaises(CommandError):
-                self.run_command(path, "--apply", *extra)
+                self.run_command(self.manifest(manifest_line), "--apply", *extra)
         self.assertEqual(OEKG_Modifications.objects.count(), 0)
 
     def test_the_public_modifications_dump_leaves_the_payloads_out(self):
