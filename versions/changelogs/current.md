@@ -29,6 +29,10 @@ the previous release's highlights.
 
 ## Features
 
+- Password fields on the log-in, sign-up and password pages have a button that
+  shows the typed password
+  [(#2765)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2765)
+
 - A harvest release loaded straight into the OEKG (as SPARQL, not through the
   API) can now be recorded in each bundle's history:
   `manage.py record_oekg_import` writes one `IMPORT` entry per changed bundle
@@ -40,6 +44,12 @@ the previous release's highlights.
   [(#2781)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2781)
 
 ## Bugs
+
+- A password reset now lifts the log-in lockout after too many failed attempts.
+  Before, a user who had typed the user name stayed locked out for up to an hour
+  despite the new password. The lockout itself is now a page that explains it
+  and links to the password reset, instead of a bare error text
+  [(#2765)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2765)
 
 ## Documentation updates
 
