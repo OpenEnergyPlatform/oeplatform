@@ -41,7 +41,7 @@ import psycopg2
 from django.conf import settings as django_conf_settings
 from django.db.models import Func, Value
 from django.utils import timezone
-from omi.base import get_metadata_version
+from omi.base import MetadataError, get_metadata_version
 from omi.conversion import convert_metadata
 from omi.validation import ValidationError, parse_metadata, validate_metadata
 from shapely import wkb
@@ -273,17 +273,27 @@ def try_validate_metadata(inp: dict) -> tuple[dict | None, str | None]:
 
 
 def try_convert_metadata_to_v2(metadata: dict) -> dict:
-    valid_oemetadata_versions = ["OEP-1.5.2", "OEP-1.6.0", "OEMetadata-2.0"]
-    valid_conversable_oemetadata_versions = ["OEP-1.5.2", "OEP-1.6.0"]
-    version = get_metadata_version(metadata)
-    if version in valid_conversable_oemetadata_versions:
-        converted = convert_metadata(metadata, "OEMetadata-2.0")
-        return converted
-    # Try to force conversion to v2
-    elif version not in valid_oemetadata_versions:
-        metadata["metaMetadata"]["metadataVersion"] = "OEP-1.6.0"
-        converted = convert_metadata(metadata, "OEMetadata-2.0")
-        return converted
+    """Convert known older OEMetadata versions to v2.0.
+
+    A version the platform does not know is refused: converting it as if it were
+    an older one would silently drop the parts that do not match.
+    """
+    conversable_oemetadata_versions = ["OEP-1.5.2", "OEP-1.6.0"]
+    current_oemetadata_version = "OEMetadata-2.0"
+    try:
+        version = get_metadata_version(metadata)
+    except (MetadataError, TypeError):  # missing or not a string
+        version = None
+
+    if version in conversable_oemetadata_versions:
+        return convert_metadata(metadata, current_oemetadata_version)
+    if version != current_oemetadata_version:
+        received = (metadata.get("metaMetadata") or {}).get("metadataVersion")
+        accepted = [*conversable_oemetadata_versions, current_oemetadata_version]
+        raise APIError(
+            f"Unknown metadata version: {received}. "
+            f"Accepted versions: {', '.join(accepted)}."
+        )
 
     return metadata
 

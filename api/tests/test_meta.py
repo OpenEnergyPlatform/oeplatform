@@ -7,7 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 from copy import deepcopy
 
+from oemetadata.v1.v152.example import OEMETADATA_V152_EXAMPLE
+from oemetadata.v1.v160.example import OEMETADATA_V160_EXAMPLE
 from oemetadata.v2.v20.example import OEMETADATA_V20_EXAMPLE
+
+from api.actions import try_convert_metadata_to_v2
+from api.error import APIError
 
 from . import APITestCaseWithTable
 
@@ -62,6 +67,45 @@ class TestPut(APITestCaseWithTable):
     def test_complete_metadata(self):
         meta = deepcopy(OEMETADATA_V20_EXAMPLE)
         self.metadata_roundtrip(meta)
+
+    def test_unknown_metadata_version_is_refused(self):
+        """Converting it as an older version would drop content (#2769)."""
+        self.api_req("post", path="meta/", data=deepcopy(OEMETADATA_V20_EXAMPLE))
+        stored = self.api_req("get", path="meta/")
+
+        for version in ("OEMetadata-2.1.0", "OEP-1.4.1", "something else", 21):
+            with self.subTest(version=version):
+                meta = deepcopy(OEMETADATA_V20_EXAMPLE)
+                meta["metaMetadata"]["metadataVersion"] = version
+                error = self.api_req("post", path="meta/", data=meta, exp_code=400)
+                self.assertIn(str(version), error["reason"])
+                for accepted in ("OEP-1.5.2", "OEP-1.6.0", "OEMetadata-2.0"):
+                    self.assertIn(accepted, error["reason"])
+                self.assertEqual(self.api_req("get", path="meta/"), stored)
+
+    def test_missing_metadata_version_is_refused(self):
+        for metadata in ({}, {"metaMetadata": None}, {"metaMetadata": {}}):
+            with self.subTest(metadata=metadata), self.assertRaises(APIError):
+                try_convert_metadata_to_v2(metadata)
+
+        for meta_metadata in (None, {}, "invalid", 123, ["metadataVersion"]):
+            with self.subTest(meta_metadata=meta_metadata):
+                meta = deepcopy(OEMETADATA_V20_EXAMPLE)
+                meta["metaMetadata"] = meta_metadata
+                self.api_req("post", path="meta/", data=meta, exp_code=400)
+
+    def test_known_metadata_versions_are_accepted(self):
+        for version in ("OEMetadata-2.0", "OEMetadata-2.0.4"):
+            with self.subTest(version=version):
+                meta = deepcopy(OEMETADATA_V20_EXAMPLE)
+                meta["metaMetadata"]["metadataVersion"] = version
+                self.api_req("post", path="meta/", data=meta)
+
+        for example in (OEMETADATA_V152_EXAMPLE, OEMETADATA_V160_EXAMPLE):
+            saved = self.api_req("post", path="meta/", data=deepcopy(example))
+            self.assertTrue(
+                saved["metaMetadata"]["metadataVersion"].startswith("OEMetadata-2.0")
+            )
 
     def test_keywords_that_cannot_become_tags_are_skipped(self):
         """The oemetadata v2 template ships keywords [""] (#2698)."""
