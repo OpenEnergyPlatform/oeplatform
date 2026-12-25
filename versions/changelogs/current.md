@@ -41,6 +41,11 @@ the previous release's highlights.
   and links to the password reset, instead of a bare error text
   [(#2765)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2765)
 
+- Uploading table metadata with an unknown version is now refused with an error
+  that names the accepted versions. Before, it was converted as if it were
+  version 1.6.0 and could lose much of its content without a warning
+  [(#2787)](https://github.com/OpenEnergyPlatform/oeplatform/pull/2787)
+
 ## Documentation updates
 
 - The documentation Home now says what the OEP is and guides every visitor to
