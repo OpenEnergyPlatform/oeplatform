@@ -16,30 +16,31 @@
           <a href="mailto:{{ email }}">{{ email }}</a> is an email address
           for user {{ user_display }}.
         {% endblocktrans %}
-    {% endelement %}
-    {% url 'account_confirm_email' confirmation.key as action_url %}
-    {% element form method="post" action=action_url %}
-    {% slot actions %}
-    {% csrf_token %}
-    {{ redirect_field }}
-    <button type="submit" class="btn btn-primary">{% trans "Confirm" %}</button>
-  {% endslot %}
-{% endelement %}
-{% else %}
-{% element p %}
-{% blocktrans %}
+      {% endelement %}
+      {% url 'account_confirm_email' confirmation.key as action_url %}
+      {% element form method="post" action=action_url %}
+      {% slot actions %}
+      {% csrf_token %}
+      {{ redirect_field }}
+      <button type="submit"
+              class="btn btn-primary">{% trans "Confirm" %}</button>
+      {% endslot %}
+      {% endelement %}
+    {% else %}
+      {% element p %}
+      {% blocktrans %}
           Unable to confirm {{ email }} because it is already confirmed by a
           different account.
         {% endblocktrans %}
-{% endelement %}
-{% endif %}
-{% else %}
-{% url 'account_email' as email_url %}
-{% element p %}
-{% blocktrans %}
+      {% endelement %}
+    {% endif %}
+  {% else %}
+    {% url 'account_email' as email_url %}
+    {% element p %}
+    {% blocktrans %}
         This email confirmation link expired or is invalid. Please
         <a href="{{ email_url }}">issue a new email confirmation request</a>.
       {% endblocktrans %}
-{% endelement %}
-{% endif %}
+    {% endelement %}
+  {% endif %}
 {% endblock content %}
